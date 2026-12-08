@@ -761,6 +761,18 @@ void mpsl_low_latency_release_callback(void)
 }
 #endif /* defined(CONFIG_MPSL_LOW_LATENCY_CALLBACKS) */
 
+#if defined(CONFIG_TRUSTED_EXECUTION_NONSECURE)
+void mpsl_hfpll_trim(void)
+{
+#if defined(CONFIG_IRONSIDE_TE_CLIENT)
+	/* Ignore errors, retry next time */
+	(void)ironside_platform_hfpll_trim();
+#elif defined(CONFIG_BUILD_WITH_TFM)
+	/* Not implemented */
+#endif
+}
+#endif /* defined(CONFIG_TRUSTED_EXECUTION_NONSECURE) */
+
 #if defined(CONFIG_MPSL_USE_EXTERNAL_CLOCK_CONTROL)
 #define MPSL_INIT_LEVEL POST_KERNEL
 #else
