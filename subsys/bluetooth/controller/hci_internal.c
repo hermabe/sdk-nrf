@@ -345,6 +345,7 @@ static bool check_and_handle_is_host_using_legacy_and_extended_commands(uint8_t 
 #endif /* CONFIG_BT_HCI */
 }
 
+#ifndef CONFIG_BT_CTLR_FEATURES_KNOWN
 void hci_internal_supported_commands(sdc_hci_ip_supported_commands_t *cmds)
 {
 	memset(cmds, 0, sizeof(*cmds));
@@ -833,6 +834,7 @@ static void le_read_supported_states(uint8_t *buf)
 	sys_put_le32(states1, &buf[0]);
 	sys_put_le32(states2, &buf[4]);
 }
+#endif /* CONFIG_BT_CTLR_FEATURES_KNOWN */
 
 int hci_internal_user_cmd_handler_register(const hci_internal_user_cmd_handler_t handler)
 {
@@ -942,6 +944,7 @@ static uint8_t info_param_cmd_put(uint8_t const * const cmd,
 	case SDC_HCI_OPCODE_CMD_IP_READ_LOCAL_VERSION_INFORMATION:
 		*param_length_out += sizeof(sdc_hci_cmd_ip_read_local_version_information_return_t);
 		return sdc_hci_cmd_ip_read_local_version_information((void *)event_out_params);
+#ifndef CONFIG_BT_CTLR_FEATURES_KNOWN
 	case SDC_HCI_OPCODE_CMD_IP_READ_LOCAL_SUPPORTED_COMMANDS:
 		*param_length_out += sizeof(sdc_hci_cmd_ip_read_local_supported_commands_return_t);
 		hci_internal_supported_commands((void *)event_out_params);
@@ -950,6 +953,7 @@ static uint8_t info_param_cmd_put(uint8_t const * const cmd,
 		*param_length_out += sizeof(sdc_hci_cmd_ip_read_local_supported_features_return_t);
 		supported_features((void *)event_out_params);
 		return 0;
+#endif /* CONFIG_BT_CTLR_FEATURES_KNOWN */
 	case SDC_HCI_OPCODE_CMD_IP_READ_BD_ADDR:
 		*param_length_out += sizeof(sdc_hci_cmd_ip_read_bd_addr_return_t);
 		return sdc_hci_cmd_ip_read_bd_addr((void *)event_out_params);
@@ -996,9 +1000,11 @@ static uint8_t le_controller_cmd_put(uint8_t const * const cmd,
 		*param_length_out += sizeof(sdc_hci_cmd_le_read_buffer_size_return_t);
 		return sdc_hci_cmd_le_read_buffer_size((void *)event_out_params);
 
+#ifndef CONFIG_BT_CTLR_FEATURES_KNOWN
 	case SDC_HCI_OPCODE_CMD_LE_READ_LOCAL_SUPPORTED_FEATURES:
 		*param_length_out += sizeof(sdc_hci_cmd_le_read_local_supported_features_return_t);
 		return sdc_hci_cmd_le_read_local_supported_features((void *)event_out_params);
+#endif /* CONFIG_BT_CTLR_FEATURES_KNOWN */
 
 	case SDC_HCI_OPCODE_CMD_LE_SET_RANDOM_ADDRESS:
 		return sdc_hci_cmd_le_set_random_address((void *)cmd_params);
@@ -1116,10 +1122,12 @@ static uint8_t le_controller_cmd_put(uint8_t const * const cmd,
 				(void *)event_out_params);
 #endif
 
+#ifndef CONFIG_BT_CTLR_FEATURES_KNOWN
 	case SDC_HCI_OPCODE_CMD_LE_READ_SUPPORTED_STATES:
 		*param_length_out += sizeof(sdc_hci_cmd_le_read_supported_states_return_t);
 		le_read_supported_states((void *)event_out_params);
 		return 0;
+#endif /* CONFIG_BT_CTLR_FEATURES_KNOWN */
 
 #if defined(CONFIG_BT_CTLR_DATA_LENGTH)
 	case SDC_HCI_OPCODE_CMD_LE_SET_DATA_LENGTH:
@@ -1657,11 +1665,13 @@ static uint8_t le_controller_cmd_put(uint8_t const * const cmd,
 #if defined(CONFIG_BT_CTLR_EXTENDED_FEAT_SET)
 	case SDC_HCI_OPCODE_CMD_LE_READ_ALL_REMOTE_FEATURES:
 		return sdc_hci_cmd_le_read_all_remote_features((void *)cmd_params);
+#ifndef CONFIG_BT_CTLR_FEATURES_KNOWN
 	case SDC_HCI_OPCODE_CMD_LE_READ_ALL_LOCAL_SUPPORTED_FEATURES:
 		*param_length_out +=
 			sizeof(sdc_hci_cmd_le_read_all_local_supported_features_return_t);
 		return sdc_hci_cmd_le_read_all_local_supported_features(
 			(void *)event_out_params);
+#endif /* CONFIG_BT_CTLR_FEATURES_KNOWN */
 #endif /* CONFIG_BT_CTLR_EXTENDED_FEAT_SET */
 
 #if defined(CONFIG_BT_CTLR_FRAME_SPACE_UPDATE)
@@ -1745,10 +1755,12 @@ static uint8_t vs_cmd_put(uint8_t const *const cmd, uint8_t *const raw_event_out
 	case SDC_HCI_OPCODE_CMD_VS_ZEPHYR_READ_VERSION_INFO:
 		*param_length_out += sizeof(sdc_hci_cmd_vs_zephyr_read_version_info_return_t);
 		return sdc_hci_cmd_vs_zephyr_read_version_info((void *)event_out_params);
+#ifndef CONFIG_BT_CTLR_FEATURES_KNOWN
 	case SDC_HCI_OPCODE_CMD_VS_ZEPHYR_READ_SUPPORTED_COMMANDS:
 		*param_length_out += sizeof(sdc_hci_cmd_vs_zephyr_read_supported_commands_return_t);
 		vs_zephyr_supported_commands((void *)event_out_params);
 		return 0;
+#endif /* CONFIG_BT_CTLR_FEATURES_KNOWN */
 
 	case SDC_HCI_OPCODE_CMD_VS_ZEPHYR_READ_STATIC_ADDRESSES:
 		/* We always return one entry */
